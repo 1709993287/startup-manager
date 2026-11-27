@@ -13,11 +13,11 @@
 
 ## 下载与还原 exe
 
-GitHub 仓库不直接存放二进制文件，而是存放 `开机自启管理.exe.base64.txt` 和还原脚本。
+GitHub 仓库不直接存放二进制文件，而是把 exe 编码成两个文本片段：`开机自启管理.exe.base64.txt` 和 `base64-tail.txt`，并附还原脚本。
 
 **方式一：双击还原脚本（推荐）**
 
-1. 下载 `restore-exe.ps1` 和 `开机自启管理.exe.base64.txt`，放在同一目录
+1. 下载 `restore-exe.ps1`、`开机自启管理.exe.base64.txt` 和 `base64-tail.txt`，放在同一目录
 2. 右键 `restore-exe.ps1` → 使用 PowerShell 运行
 3. 同目录会生成 `开机自启管理.exe`，双击即可使用
 
@@ -30,7 +30,7 @@ powershell -ExecutionPolicy Bypass -File .\restore-exe.ps1
 **方式二：手动还原**
 
 ```powershell
-powershell -ExecutionPolicy Bypass -Command "[IO.File]::WriteAllBytes('开机自启管理.exe',[Convert]::FromBase64String((Get-Content '.\开机自启管理.exe.base64.txt' -Raw)))"
+powershell -ExecutionPolicy Bypass -Command "$a=(Get-Content '.\开机自启管理.exe.base64.txt' -Raw);$b=(Get-Content '.\base64-tail.txt' -Raw);$t=($a+$b)-replace '\s','';[IO.File]::WriteAllBytes('开机自启管理.exe',[Convert]::FromBase64String($t))"
 ```
 
 ## 从源码重新构建
