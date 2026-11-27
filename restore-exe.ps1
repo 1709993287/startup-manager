@@ -1,14 +1,20 @@
 $ErrorActionPreference = 'Stop'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$b64 = Join-Path $dir '开机自启管理.exe.base64.txt'
+$parts = @(
+    '开机自启管理.exe.base64.txt',
+    'base64-tail.txt'
+)
 $exe = Join-Path $dir '开机自启管理.exe'
 
-if (-not (Test-Path -LiteralPath $b64)) {
-    throw "找不到 base64 文件：$b64"
+$text = ''
+foreach ($p in $parts) {
+    $path = Join-Path $dir $p
+    if (-not (Test-Path -LiteralPath $path)) {
+        throw "找不到 base64 文件：$path"
+    }
+    $text += (Get-Content -LiteralPath $path -Raw) -replace '\s', ''
 }
 
-$text = Get-Content -LiteralPath $b64 -Raw
-$text = $text -replace '\s', ''
 $bytes = [Convert]::FromBase64String($text)
 [IO.File]::WriteAllBytes($exe, $bytes)
 
